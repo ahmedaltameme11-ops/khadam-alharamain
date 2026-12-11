@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حسينية خدام الحرمين - إدارة الموكب</title>
+  <meta name="theme-color" content="#0a1612" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="خدام الحرمين" />
+  <link id="appFavicon" rel="icon" type="image/png" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+
+  <!-- الخطوط العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة html2canvas لتصدير الصور بقياس A4 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary-dark: #07130f;
+      --primary: #0d2b22;
+      --primary-light: #154234;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --crimson: #8b1e24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f3f5f4;
+      color: #1a2421;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-amiri {
+      font-family: 'Amiri', serif;
+    }
+
+    /* زخرفة إسلامية خفيفة */
+    .islamic-pattern {
+      background-color: var(--primary-dark);
+      background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px),
+                        radial-gradient(rgba(212, 175, 55, 0.08) 1px, var(--primary-dark) 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* تخصيص شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e5e9e7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0d2b22;
+      border-radius: 10px;
+    }
+
+    /* قالب التصدير المخفي بقياس A4 */
+    #a4-export-wrapper {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 794px; /* عرض A4 بدقة 96 DPI */
+      min-height: 1123px; /* ارتفاع A4 بدقة 96 DPI */
+      background: #ffffff;
+      color: #111827;
+      z-index: -1;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 8px double #0d2b22;
+    }
+
+    .emerald-gradient {
+      background: linear-gradient(135deg, #07130f 0%, #0d2b22 60%, #154234 100%);
+    }
+
+    .tab-active {
+      color: #d4af37;
+      border-bottom: 3px solid #d4af37;
+      background-color: rgba(212, 175, 55, 0.1);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .sync-pulse {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== شاشة تسجيل الدخول ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 islamic-pattern flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-[#d4af37]/60 overflow-hidden">
+      <!-- ترويسة الشعار -->
+      <div class="emerald-gradient p-7 text-center relative border-b-4 border-[#d4af37]">
+        <div class="w-28 h-28 mx-auto mb-3 rounded-full bg-black border-2 border-[#d4af37] flex items-center justify-center shadow-2xl overflow-hidden">
+          <img id="loginLogoImg" src="" alt="شعار حسينية خدام الحرمين" class="w-full h-full object-contain" />
+        </div>
+        <h1 class="font-amiri text-3xl font-bold text-[#f3e5ab] tracking-wide">حسينية خدام الحرمين</h1>
+        <p class="text-xs text-emerald-200/80 mt-1">نظام الإدارة المالية والخدمية للموكب الحسيني</p>
+      </div>
+
+      <!-- نموذج الدخول -->
+      <form id="loginForm" class="p-6 space-y-5">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-1.5">كود الدخول الخاص بالخدام</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="accessCodeInput"
+              inputmode="numeric"
+              placeholder="أدخل كود الدخول..."
+              required
+              class="w-full px-4 py-3.5 text-center text-xl font-bold tracking-widest border-2 border-gray-300 rounded-xl focus:border-[#0d2b22] focus:ring-2 focus:ring-[#d4af37]/40 outline-none transition"
+            />
+            <button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 mt-1.5 text-center">الكود الافتراضي للتجربة: <span class="font-bold text-[#0d2b22] bg-amber-100 px-2 py-0.5 rounded">1448</span> (يمكن تغييره من الإعدادات)</p>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <label for="rememberMeCheckbox" class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="rememberMeCheckbox" checked class="w-5 h-5 accent-[#0d2b22] rounded cursor-pointer" />
+            <span class="text-sm font-semibold text-gray-700">حفظ تسجيل الدخول على هذا الهاتف</span>
+          </label>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden text-center text-sm font-bold text-red-700 bg-red-50 border border-red-200 py-2.5 px-3 rounded-xl">
+          كود الدخول غير صحيح، يرجى المحاولة مرة أخرى.
+        </div>
+
+        <button type="submit" class="w-full emerald-gradient hover:opacity-95 text-[#f3e5ab] font-bold py-3.5 rounded-xl shadow-lg border border-[#d4af37]/50 transition transform active:scale-[0.99] flex items-center justify-center gap-2 text-base">
+          <span>دخول إلى سجل الموكب</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== التطبيق الرئيسي ==================== -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col min-h-screen">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="emerald-gradient text-white shadow-lg sticky top-0 z-30 border-b-2 border-[#d4af37]">
+      <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-full bg-black border border-[#d4af37] flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+            <img id="headerLogoImg" src="" alt="الشعار" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h1 class="font-amiri text-xl sm:text-2xl font-bold text-[#f3e5ab] leading-tight">حسينية خدام الحرمين</h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-emerald-200">
+              <span id="syncIndicatorDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncStatusText">جاري الاتصال بـ Firestore...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- زر مشاركة الرابط والبيانات -->
+          <button onclick="openShareModal()" title="مشاركة التطبيق والبيانات" class="bg-[#d4af37]/20 hover:bg-[#d4af37]/30 text-[#f3e5ab] border border-[#d4af37]/50 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>مشاركة</span>
+          </button>
+
+          <!-- زر الإعدادات -->
+          <button onclick="openSettingsModal()" title="الإعدادات وربط Firestore" class="bg-white/10 hover:bg-white/20 text-white p-2 rounded-xl transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <!-- زر تسجيل الخروج -->
+          <button onclick="logout()" title="تسجيل الخروج" class="bg-red-900/60 hover:bg-red-800 text-red-100 p-2 rounded-xl transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط التبويبات -->
+      <nav class="bg-[#07130f] border-t border-white/10">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 text-center">
+          <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-active py-2.5 px-1 text-[11px] sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span>💰 الصرفيات</span>
+          </button>
+          <button onclick="switchTab('meals')" id="tab-meals" class="text-gray-300 hover:text-white py-2.5 px-1 text-[11px] sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span>🍲 جدول الوجبات</span>
+          </button>
+          <button onclick="switchTab('shopping')" id="tab-shopping" class="text-gray-300 hover:text-white py-2.5 px-1 text-[11px] sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span>🛒 النواقص</span>
+          </button>
+          <button onclick="switchTab('notes')" id="tab-notes" class="text-gray-300 hover:text-white py-2.5 px-1 text-[11px] sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span>📝 الملاحظات</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- محتوى التطبيق -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5 pb-24">
+
+      <!-- ==================== القسم 1: دفتر الصرفيات اليومية ==================== -->
+      <section id="section-expenses" class="space-y-4">
+
+        <!-- شريط اختيار أو إضافة يوم جديد -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-extrabold text-[#0d2b22] flex items-center gap-1.5">
+              <span>📅 صفحات الأيام والمناسبات</span>
+            </h2>
+            <button onclick="openNewDayModal()" class="emerald-gradient text-[#f3e5ab] text-xs font-bold px-3 py-2 rounded-xl shadow hover:opacity-95 flex items-center gap-1 transition">
+              <span>+ إضافة صفحة يوم جديد</span>
+            </button>
+          </div>
+
+          <!-- أزرار الأيام الأفقية -->
+          <div id="daysTabsContainer" class="flex items-center gap-2 overflow-x-auto pb-1.5">
+            <!-- يتم توليد أزرار الأيام تلقائياً -->
+          </div>
+        </div>
+
+        <!-- بطاقة تفاصيل اليوم المحدد -->
+        <div id="activeDayHeaderCard" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-3">
+            <div>
+              <span class="text-xs font-bold text-[#d4af37] bg-[#0d2b22] px-2.5 py-0.5 rounded-full">صفحة اليوم</span>
+              <h3 id="currentDayTitle" class="text-lg sm:text-xl font-extrabold text-gray-900 mt-1">--</h3>
+              <p id="currentDayDate" class="text-xs text-gray-500">--</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportExpensesA4()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>حفظ اليوم صورة A4</span>
+              </button>
+              <button onclick="deleteCurrentDay()" title="حذف صفحة هذا اليوم" class="bg-red-50 hover:bg-red-100 text-red-700 p-2.5 rounded-xl border border-red-200 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ملخص المبالغ التلقائي بالدينار العراقي -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-gray-500">المجموع الكلي</div>
+              <div id="totalDayAmount" class="text-sm sm:text-lg font-extrabold text-gray-900 mt-0.5">0 د.ع</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-emerald-700">الواصل (تم دفعه)</div>
+              <div id="paidDayAmount" class="text-sm sm:text-lg font-extrabold text-emerald-800 mt-0.5">0 د.ع</div>
+            </div>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-red-700">المتبقي (غير مدفوع)</div>
+              <div id="unpaidDayAmount" class="text-sm sm:text-lg font-extrabold text-red-800 mt-0.5">0 د.ع</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- نموذج إضافة مادة وصرفية جديدة -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          <h4 class="text-sm font-extrabold text-[#0d2b22] mb-3">➕ إضافة مادة إلى قائمة شراء اليوم</h4>
+          <form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-4">
+              <input type="text" id="expItemName" placeholder="اسم المادة (مثلاً: لحم، تمن، زيت...)" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <input type="text" id="expItemQty" placeholder="الكمية (مثلاً: 10 كيلو)" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" id="expItemPrice" inputmode="numeric" min="0" step="250" placeholder="المبلغ الكلي (د.ع)" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <select id="expItemStatus" onchange="toggleNewExpensePartialInput()" class="w-full px-2 py-2.5 text-xs font-bold border border-gray-300 rounded-xl bg-gray-50 outline-none">
+                <option value="full">✅ مدفوع بالكامل</option>
+                <option value="partial">🌗 دفع جزء من المبلغ</option>
+                <option value="unpaid">⏳ غير مدفوع</option>
+              </select>
+            </div>
+            <!-- حقل إدخال الدفعة الجزئية يظهر عند اختيار دفع جزء -->
+            <div id="newExpensePartialWrapper" class="hidden sm:col-span-12 bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-amber-900">المبلغ المدفوع مقدماً (الواصل):</label>
+              <input type="number" id="expItemPaidAmount" inputmode="numeric" min="0" step="250" placeholder="أدخل المبلغ الواصل بالدينار العراقي..." class="flex-1 min-w-[180px] px-3 py-2 text-sm bg-white border border-amber-300 rounded-lg outline-none focus:border-[#0d2b22]" />
+            </div>
+            <div class="sm:col-span-12">
+              <button type="submit" class="w-full emerald-gradient text-[#f3e5ab] font-bold py-2.5 rounded-xl text-sm shadow hover:opacity-95 transition">
+                حفظ وإضافة للقائمة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- جدول قائمة المشتريات والصرفيات -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-[#0d2b22] text-[#f3e5ab] text-xs">
+                  <th class="py-3 px-2.5">#</th>
+                  <th class="py-3 px-2.5">المادة</th>
+                  <th class="py-3 px-2.5">الكمية</th>
+                  <th class="py-3 px-2.5">تفاصيل المبلغ (د.ع)</th>
+                  <th class="py-3 px-2.5 text-center">الدفع والتسديد</th>
+                  <th class="py-3 px-2 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody" class="divide-y divide-gray-100 text-sm">
+                <!-- يتم توليد الصفوف تلقائياً -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyExpensesState" class="hidden py-10 text-center text-gray-400">
+            <p class="text-sm font-semibold">لا توجد مشتريات مسجلة في هذا اليوم بعد.</p>
+            <p class="text-xs mt-1">أضف المواد من النموذج أعلاه وسيتم جمع المبالغ تلقائياً.</p>
+          </div>
+        </div>
+
+        <!-- المجموع التراكمي العام لجميع أيام الموكب + زر حفظ صورة شاملة -->
+        <div class="bg-[#07130f] text-white rounded-2xl p-4 shadow-lg border border-[#d4af37]/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-emerald-300 block">إجمالي صرفيات الموكب لجميع الأيام المضافة:</span>
+              <span id="grandTotalAllDays" class="text-xl font-extrabold text-[#f3e5ab]">0 دينار عراقي</span>
+            </div>
+            <button onclick="exportAllDaysSummaryA4()" class="bg-[#d4af37] hover:bg-[#c5a028] text-[#07130f] font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>حفظ مجموع كل الأيام صورة A4</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
+            <div class="bg-white/5 px-3 py-2 rounded-xl flex items-center justify-between">
+              <span class="text-emerald-300">إجمالي الواصل الكلي:</span>
+              <span id="grandPaidAllDays" class="font-extrabold text-emerald-400">0 د.ع</span>
+            </div>
+            <div class="bg-white/5 px-3 py-2 rounded-xl flex items-center justify-between">
+              <span class="text-red-300">إجمالي المتبقي الكلي:</span>
+              <span id="grandUnpaidAllDays" class="font-extrabold text-red-400">0 د.ع</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== القسم 2: جدول وجبات الطعام ==================== -->
+      <section id="section-meals" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#0d2b22]">🍲 جدول وجبات الطعام للموكب</h2>
+              <p class="text-xs text-gray-500">تنظيم الوجبات اليومية (إفطار، غداء، عشاء) مع التاريخ الهجري والميلادي</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openGenerateMealsModal()" class="emerald-gradient text-[#f3e5ab] text-xs font-bold px-3 py-2.5 rounded-xl shadow hover:opacity-95 transition">
+                ⚡ توليد أيام تلقائي
+              </button>
+              <button onclick="addSingleMealDay()" class="bg-emerald-50 hover:bg-emerald-100 text-[#0d2b22] border border-emerald-200 text-xs font-bold px-3 py-2.5 rounded-xl transition">
+                + إضافة يوم
+              </button>
+              <button onclick="exportMealsA4()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>حفظ الجدول صورة A4</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- جدول الوجبات التفاعلي -->
+          <div class="overflow-x-auto rounded-xl border border-gray-200">
+            <table class="w-full text-right border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-[#0d2b22] text-[#f3e5ab] text-xs">
+                  <th class="py-3 px-2.5 w-24">اليوم</th>
+                  <th class="py-3 px-2.5 w-44">التاريخ الهجري والميلادي</th>
+                  <th class="py-3 px-2.5">🌅 الإفطار</th>
+                  <th class="py-3 px-2.5">☀️ الغداء</th>
+                  <th class="py-3 px-2.5">🌙 العشاء</th>
+                  <th class="py-3 px-2 text-center w-12">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="mealsTableBody" class="divide-y divide-gray-200 text-xs sm:text-sm bg-white">
+                <!-- يتم توليد صفوف الوجبات هنا -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="emptyMealsState" class="hidden py-10 text-center text-gray-400">
+            <p class="text-sm font-semibold">لا يوجد جدول وجبات مضاف حالياً.</p>
+            <p class="text-xs mt-1">اضغط على "توليد أيام تلقائي" لإنشاء جدول كامل لعدد أيام الموكب بضغطة زر.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== القسم 3: قائمة المواد المطلوب توفيرها ==================== -->
+      <section id="section-shopping" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#0d2b22]">🛒 قائمة المواد المطلوب توفيرها (النواقص)</h2>
+              <p class="text-xs text-gray-500">سجل احتياجات الموكب القادمة وشاركها مع المتبضعين</p>
+            </div>
+            <button onclick="exportShoppingA4()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>حفظ النواقص صورة A4</span>
+            </button>
+          </div>
+
+          <form id="addShoppingForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <input type="text" id="shopItemName" placeholder="اسم المادة المطلوبة..." required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            </div>
+            <div class="sm:col-span-4">
+              <input type="text" id="shopItemQty" placeholder="الكمية المطلوبة (مثلاً: 5 كراتين)" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full emerald-gradient text-[#f3e5ab] font-bold py-2.5 rounded-xl text-sm shadow hover:opacity-95 transition">
+                + إضافة للقائمة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="shoppingListContainer" class="space-y-2">
+          <!-- يتم توليد عناصر النواقص هنا -->
+        </div>
+
+        <div id="emptyShoppingState" class="hidden bg-white rounded-2xl p-10 text-center text-gray-400 border border-gray-200">
+          <p class="text-sm font-semibold">قائمة المواد المطلوبة فارغة حالياً.</p>
+        </div>
+      </section>
+
+      <!-- ==================== القسم 4: دفتر الملاحظات ==================== -->
+      <section id="section-notes" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          <h2 class="text-base sm:text-lg font-extrabold text-[#0d2b22] mb-1">📝 دفتر ملاحظات وتوصيات الموكب</h2>
+          <p class="text-xs text-gray-500 mb-3">تدوين الملاحظات الإدارية، أسماء المتبرعين، أو تنبيهات الخدام</p>
+
+          <form id="addNoteForm" class="space-y-2.5">
+            <input type="text" id="noteTitleInput" placeholder="عنوان الملاحظة (اختياري)..." class="w-full px-3 py-2 text-sm font-bold border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none" />
+            <textarea id="noteBodyInput" rows="3" placeholder="اكتب تفاصيل الملاحظة هنا..." required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-[#0d2b22] outline-none"></textarea>
+            <button type="submit" class="w-full emerald-gradient text-[#f3e5ab] font-bold py-2.5 rounded-xl text-sm shadow hover:opacity-95 transition">
+              حفظ الملاحظة ومشاركتها مع الخدام
+            </button>
+          </form>
+        </div>
+
+        <div id="notesGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- يتم توليد بطاقات الملاحظات هنا -->
+        </div>
+
+        <div id="emptyNotesState" class="hidden bg-white rounded-2xl p-10 text-center text-gray-400 border border-gray-200">
+          <p class="text-sm font-semibold">لا توجد ملاحظات مدونة بعد.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== نافذة تسديد دفعة جزئية أو كاملة لمادة ==================== -->
+  <div id="partialPaymentModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="text-base font-extrabold text-[#0d2b22]">💳 تسديد دفعة / تعديل حالة الدفع</h3>
+        <button onclick="closeModal('partialPaymentModal')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 space-y-1.5 text-xs">
+        <div class="font-extrabold text-sm text-gray-900" id="payModalItemName">--</div>
+        <div class="flex justify-between text-gray-600">
+          <span>المبلغ الكلي للمادة:</span>
+          <span class="font-bold text-gray-900" id="payModalTotalPrice">0 د.ع</span>
+        </div>
+        <div class="flex justify-between text-emerald-700">
+          <span>المبلغ الواصل حالياً:</span>
+          <span class="font-bold" id="payModalCurrentPaid">0 د.ع</span>
+        </div>
+        <div class="flex justify-between text-red-700 border-t border-gray-200 pt-1">
+          <span>المبلغ المتبقي بذمة الموكب:</span>
+          <span class="font-extrabold" id="payModalRemaining">0 د.ع</span>
+        </div>
+      </div>
+
+      <form id="partialPaymentForm" class="space-y-3">
+        <input type="hidden" id="payModalItemId" />
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">إضافة دفعة جديدة الآن (بالدينار العراقي)</label>
+          <input type="number" id="payModalAddAmountInput" inputmode="numeric" min="0" step="250" placeholder="أدخل مبلغ الدفعة الجديدة..." class="w-full px-3 py-2.5 text-sm font-bold border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit" class="emerald-gradient text-[#f3e5ab] font-bold py-2.5 rounded-xl text-xs shadow hover:opacity-95 transition">
+            ➕ إضافة هذه الدفعة
+          </button>
+          <button type="button" onclick="markItemFullPaid()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+            ✅ تسديد المتبقي بالكامل
+          </button>
+        </div>
+
+        <div class="pt-1 border-t">
+          <button type="button" onclick="markItemZeroPaid()" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2 rounded-xl text-xs transition">
+            إرجاع الحالة إلى (غير مدفوع - 0 د.ع)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة إضافة يوم جديد ==================== -->
+  <div id="newDayModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200">
+      <h3 class="text-lg font-extrabold text-[#0d2b22] mb-3">📅 فتح صفحة صرفيات ليوم جديد</h3>
+      <form id="newDayForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">عنوان اليوم أو الليلة</label>
+          <input type="text" id="newDayTitleInput" placeholder="مثلاً: ليلة السابع من محرم / اليوم الأول" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">التاريخ</label>
+          <input type="date" id="newDayDateInput" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('newDayModal')" class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-xl">إلغاء</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-[#f3e5ab] emerald-gradient rounded-xl shadow">إنشاء الصفحة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة توليد جدول الوجبات تلقائياً ==================== -->
+  <div id="generateMealsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200">
+      <h3 class="text-lg font-extrabold text-[#0d2b22] mb-1">⚡ توليد جدول وجبات الطعام تلقائياً</h3>
+      <p class="text-xs text-gray-500 mb-3">سيقوم التطبيق بإنشاء الأيام مع حساب التاريخ الهجري والميلادي تلقائياً لكل يوم.</p>
+      <form id="generateMealsForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">عدد أيام الموكب</label>
+          <input type="number" id="mealDaysCountInput" min="1" max="40" value="10" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">تاريخ بداية اليوم الأول (الميلادي)</label>
+          <input type="date" id="mealStartDateInput" required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-[11px] text-amber-900">
+          سيتم توليد التاريخ الهجري المقابل تلقائياً ويمكنك تعديل أي خانة أو وجبة مباشرة داخل الجدول.
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('generateMealsModal')" class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-xl">إلغاء</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-[#f3e5ab] emerald-gradient rounded-xl shadow">توليد الجدول الآن</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة ترحيل مادة من النواقص إلى الصرفيات ==================== -->
+  <div id="moveToExpenseModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200">
+      <h3 class="text-lg font-extrabold text-[#0d2b22] mb-1">💰 ترحيل المادة إلى صرفيات اليوم</h3>
+      <p id="moveItemLabel" class="text-xs text-gray-600 mb-3 font-bold">--</p>
+      <form id="moveToExpenseForm" class="space-y-3">
+        <input type="hidden" id="moveShopItemId" />
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">المبلغ الكلي للشراء (بالدينار العراقي)</label>
+          <input type="number" id="moveItemPriceInput" inputmode="numeric" min="0" step="250" placeholder="أدخل المبلغ الكلي..." required class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">حالة الدفع</label>
+          <select id="moveItemPaidSelect" onchange="toggleMovePartialInput()" class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl outline-none">
+            <option value="full">✅ مدفوع بالكامل (واصل)</option>
+            <option value="partial">🌗 دفع جزء من المبلغ</option>
+            <option value="unpaid">⏳ غير مدفوع (آجل)</option>
+          </select>
+        </div>
+        <div id="movePartialWrapper" class="hidden">
+          <label class="block text-xs font-bold text-amber-800 mb-1">المبلغ المدفوع مقدماً (الواصل):</label>
+          <input type="number" id="moveItemPartialAmount" inputmode="numeric" min="0" step="250" placeholder="أدخل المبلغ الواصل..." class="w-full px-3 py-2 text-sm border border-amber-300 rounded-xl outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('moveToExpenseModal')" class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-xl">إلغاء</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-[#f3e5ab] emerald-gradient rounded-xl shadow">ترحيل للصرفيات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة مشاركة التطبيق والمزامنة الفورية ==================== -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-200 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="text-base font-extrabold text-[#0d2b22]">🔗 مشاركة التطبيق والبيانات بين الهواتف</h3>
+        <button onclick="closeModal('shareModal')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-600 leading-relaxed">
+        أي شخص يفتح هذا التطبيق ويدخل كود الدخول (<span id="shareCodePreview" class="font-bold text-[#0d2b22]">1448</span>) ستظهر له نفس البيانات وتتحدث لديه تلقائياً عبر <strong>Firebase Firestore</strong> (المشروع: <strong>ahmed-16421</strong>) عند إضافة أو تعديل أي صرفية أو وجبة أو ملاحظة.
+      </p>
+
+      <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl space-y-2">
+        <div class="text-xs font-bold text-[#0d2b22]">معرّف مستند الموكب في Firestore:</div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="roomIdDisplay" readonly class="w-full bg-white px-3 py-2 text-xs font-mono font-bold border border-emerald-300 rounded-lg text-gray-700" />
+          <button onclick="copyShareLink()" class="emerald-gradient text-[#f3e5ab] text-xs font-bold px-3.5 py-2 rounded-lg shrink-0">نسخ الرابط</button>
+        </div>
+      </div>
+
+      <button onclick="shareViaWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3 rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
+        <span>إرسال الرابط والكود عبر واتساب</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة الإعدادات وربط Firebase Firestore ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-gray-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="text-base font-extrabold text-[#0d2b22]">⚙️ إعدادات الموكب والربط السحابي (Firestore)</h3>
+        <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- قسم إعدادات Firebase Firestore -->
+      <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-extrabold text-[#0d2b22]">🔥 إعدادات الربط السحابي (Firebase Firestore)</label>
+          <span id="firestoreBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">مرتبط: ahmed-16421</span>
+        </div>
+        <p class="text-[11px] text-gray-600 leading-relaxed">
+          تم تضمين إعدادات مشروع <strong>ahmed-16421</strong> مباشرة داخل الكود لجميع الهواتف، ويمكنك تعديلها أو إعادة ضبطها من هنا:
+        </p>
+        <textarea
+          id="firestoreConfigTextarea"
+          rows="5"
+          dir="ltr"
+          class="w-full p-2.5 text-xs font-mono bg-white border border-emerald-300 rounded-lg outline-none focus:border-[#0d2b22]"
+        ></textarea>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="saveFirestoreConfigFromUI()" class="flex-1 emerald-gradient text-[#f3e5ab] text-xs font-bold py-2.5 px-3 rounded-lg shadow hover:opacity-95 transition">
+            حفظ وتفعيل ربط Firestore
+          </button>
+          <button type="button" onclick="clearFirestoreConfig()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold py-2.5 px-3 rounded-lg transition">
+            استعادة الافتراضي
+          </button>
+        </div>
+      </div>
+
+      <!-- تحديث أيقونة وشعار التطبيق -->
+      <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 space-y-2.5">
+        <label class="block text-xs font-bold text-[#0d2b22]">شعار وأيقونة حسينية خدام الحرمين</label>
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-full bg-black border-2 border-[#d4af37] overflow-hidden shrink-0 flex items-center justify-center">
+            <img id="settingsLogoPreview" src="" alt="معاينة الشعار" class="w-full h-full object-contain" />
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            <button type="button" onclick="document.getElementById('logoFileInput').click()" class="w-full bg-[#0d2b22] text-[#f3e5ab] text-xs font-bold py-2 px-3 rounded-lg hover:opacity-90 transition">
+              📁 تغيير الشعار من الجهاز
+            </button>
+            <button type="button" onclick="resetDefaultLogo()" class="w-full bg-gray-200 text-gray-700 text-[11px] font-bold py-1.5 px-3 rounded-lg hover:bg-gray-300 transition">
+              استعادة مخطوطة الحرمين الأصلية
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form id="changeCodeForm" class="space-y-3 border-t pt-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">تغيير كود تسجيل الدخول للموكب</label>
+          <input type="text" id="newAccessCodeInput" placeholder="أدخل الكود الجديد..." required class="w-full px-3 py-2.5 text-sm font-bold border border-gray-300 rounded-xl outline-none focus:border-[#0d2b22]" />
+        </div>
+        <button type="submit" class="w-full emerald-gradient text-[#f3e5ab] font-bold py-2.5 rounded-xl text-xs shadow">
+          حفظ كود الدخول الجديد
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== قالب التصدير المخفي بقياس A4 ==================== -->
+  <div id="a4-export-wrapper" dir="rtl">
+    <div>
+      <!-- ترويسة التقرير -->
+      <div class="flex items-center justify-between border-b-4 border-[#0d2b22] pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-full bg-black border-2 border-[#d4af37] overflow-hidden flex items-center justify-center shrink-0">
+            <img id="a4LogoImg" src="" alt="شعار الموكب" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h1 class="font-amiri text-3xl font-bold text-[#0d2b22]">حسينية خدام الحرمين</h1>
+            <p id="a4ReportSubtitle" class="text-sm font-bold text-amber-700 mt-0.5">كشف الحسابات والمشتريات اليومية</p>
+          </div>
+        </div>
+        <div class="text-left text-xs text-gray-600 space-y-1">
+          <div id="a4DateLabel" class="font-bold text-gray-900 text-sm">--</div>
+          <div>العملة: الدينار العراقي (د.ع)</div>
+        </div>
+      </div>
+
+      <!-- محتوى الجدول في A4 -->
+      <div id="a4TableContainer"></div>
+    </div>
+
+    <!-- تذييل التقرير -->
+    <div class="border-t-2 border-gray-300 pt-3 mt-6 flex items-center justify-between text-xs text-gray-500">
+      <span>صادر عن نظام إدارة موكب حسينية خدام الحرمين</span>
+      <span id="a4PrintTimestamp">--</span>
+    </div>
+  </div>
+
+  <!-- ==================== إشعار منبثق (Toast) ==================== -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#07130f] text-[#f3e5ab] border border-[#d4af37] px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold transition">
+    تم الحفظ بنجاح
+  </div>
+
+  <!-- ==================== السكربت والمنطق البرمجي (Firebase Firestore) ==================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==================== توليد صورة مخطوطة "الحرمين" المدمجة (Data URL) ====================
+    function generateEmbeddedHaramainLogoDataUrl() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const bgGlow = ctx.createRadialGradient(256, 256, 30, 256, 256, 220);
+      bgGlow.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+      bgGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, 512, 512);
+
+      const silverMain = ctx.createLinearGradient(120, 80, 390, 430);
+      silverMain.addColorStop(0, '#ffffff');
+      silverMain.addColorStop(0.28, '#dcdcdc');
+      silverMain.addColorStop(0.55, '#8c8c8c');
+      silverMain.addColorStop(0.8, '#f5f5f5');
+      silverMain.addColorStop(1, '#a6a6a6');
+
+      const silverHighlight = ctx.createLinearGradient(150, 90, 360, 410);
+      silverHighlight.addColorStop(0, '#ffffff');
+      silverHighlight.addColorStop(0.5, '#c0c0c0');
+      silverHighlight.addColorStop(1, '#ffffff');
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetX = 3;
+      ctx.shadowOffsetY = 5;
+
+      // 1. الألف واللام اليمنى
+      ctx.fillStyle = silverMain;
+      ctx.beginPath();
+      ctx.moveTo(278, 72);
+      ctx.quadraticCurveTo(335, 165, 372, 260);
+      ctx.quadraticCurveTo(385, 295, 368, 330);
+      ctx.quadraticCurveTo(362, 290, 342, 245);
+      ctx.quadraticCurveTo(308, 175, 272, 92);
+      ctx.closePath();
+      ctx.fill();
+
+      // اللام الثانية
+      ctx.beginPath();
+      ctx.moveTo(256, 78);
+      ctx.quadraticCurveTo(298, 160, 332, 245);
+      ctx.quadraticCurveTo(340, 270, 326, 290);
+      ctx.quadraticCurveTo(320, 260, 296, 200);
+      ctx.quadraticCurveTo(272, 145, 250, 95);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. القوس الأيسر الشاهق (النون الختامية)
+      ctx.beginPath();
+      ctx.moveTo(222, 82);
+      ctx.quadraticCurveTo(188, 185, 126, 268);
+      ctx.quadraticCurveTo(108, 292, 114, 332);
+      ctx.quadraticCurveTo(124, 385, 182, 396);
+      ctx.quadraticCurveTo(232, 405, 268, 368);
+      ctx.quadraticCurveTo(225, 386, 184, 376);
+      ctx.quadraticCurveTo(138, 364, 134, 316);
+      ctx.quadraticCurveTo(132, 286, 152, 260);
+      ctx.quadraticCurveTo(205, 185, 232, 98);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. جسم الحاء والراء
+      ctx.fillStyle = silverHighlight;
+      ctx.beginPath();
+      ctx.moveTo(212, 224);
+      ctx.quadraticCurveTo(258, 212, 312, 230);
+      ctx.quadraticCurveTo(334, 238, 318, 252);
+      ctx.quadraticCurveTo(270, 236, 228, 248);
+      ctx.quadraticCurveTo(208, 255, 212, 272);
+      ctx.quadraticCurveTo(222, 292, 278, 286);
+      ctx.quadraticCurveTo(326, 280, 352, 304);
+      ctx.quadraticCurveTo(364, 318, 348, 336);
+      ctx.quadraticCurveTo(324, 304, 274, 306);
+      ctx.quadraticCurveTo(208, 308, 194, 276);
+      ctx.quadraticCurveTo(184, 245, 212, 224);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. قوس الميم والياء السفلية
+      ctx.fillStyle = silverMain;
+      ctx.beginPath();
+      ctx.moveTo(335, 326);
+      ctx.quadraticCurveTo(304, 368, 248, 362);
+      ctx.quadraticCurveTo(212, 358, 196, 384);
+      ctx.quadraticCurveTo(186, 404, 212, 418);
+      ctx.quadraticCurveTo(246, 434, 292, 412);
+      ctx.quadraticCurveTo(248, 418, 220, 404);
+      ctx.quadraticCurveTo(208, 396, 216, 384);
+      ctx.quadraticCurveTo(228, 372, 258, 376);
+      ctx.quadraticCurveTo(314, 382, 348, 336);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. التشكيل والزخارف
+      ctx.fillStyle = '#f2f2f2';
+      ctx.beginPath();
+      ctx.moveTo(274, 254);
+      ctx.quadraticCurveTo(286, 248, 280, 260);
+      ctx.quadraticCurveTo(272, 268, 286, 270);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#e5e5e5';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(246, 186, 9, 0.2, Math.PI * 1.6);
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(178, 244, 7, 0, Math.PI * 2);
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      const drawDiamond = (cx, cy, r) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 0.75, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r * 0.75, cy);
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      drawDiamond(184, 305, 8);
+      drawDiamond(184, 326, 8);
+      drawDiamond(246, 336, 9);
+
+      ctx.beginPath();
+      ctx.moveTo(272, 386);
+      ctx.lineTo(280, 402);
+      ctx.lineTo(288, 386);
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    const DEFAULT_HARAMAIN_LOGO = generateEmbeddedHaramainLogoDataUrl();
+
+    // ==================== إعدادات Firebase Firestore المدمجة مباشرة ====================
+    const DEFAULT_FIRESTORE_CONFIG = {
+      apiKey: "AIzaSyDEsZKkKcgJHjchFwLgB6wHD_ciAbil_IE",
+      authDomain: "ahmed-16421.firebaseapp.com",
+      projectId: "ahmed-16421",
+      storageBucket: "ahmed-16421.firebasestorage.app",
+      messagingSenderId: "643754314730",
+      appId: "1:643754314730:web:091ed670c26753a5ee0093"
+    };
+
+    const FIRESTORE_CONFIG_STORAGE_KEY = "hk_firestore_config_v1";
+    const FIRESTORE_COLLECTION = "mawkib_khadam_alharamain";
+
+    let firestoreDb = null;
+    let unsubscribeSnapshot = null;
+    let isApplyingRemoteUpdate = false;
+
+    function getActiveFirestoreConfig() {
+      const savedStr = localStorage.getItem(FIRESTORE_CONFIG_STORAGE_KEY);
+      if (savedStr) {
+        try {
+          const parsed = JSON.parse(savedStr);
+          if (parsed && parsed.projectId && parsed.apiKey) return parsed;
+        } catch (e) {}
+      }
+      if (DEFAULT_FIRESTORE_CONFIG.projectId && DEFAULT_FIRESTORE_CONFIG.apiKey) {
+        return DEFAULT_FIRESTORE_CONFIG;
+      }
+      return null;
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      const cleaned = rawText.trim();
+      if (!cleaned) return null;
+      try {
+        const obj = JSON.parse(cleaned);
+        if (obj.projectId && obj.apiKey) return obj;
+      } catch (e) {}
+
+      const extractKey = (key) => {
+        const regex = new RegExp(`["']?${key}["']?\s*:\s*["']([^"']+)["']`);
+        const match = cleaned.match(regex);
+        return match ? match[1] : "";
+      };
+
+      const config = {
+        apiKey: extractKey("apiKey"),
+        authDomain: extractKey("authDomain"),
+        projectId: extractKey("projectId"),
+        storageBucket: extractKey("storageBucket"),
+        messagingSenderId: extractKey("messagingSenderId"),
+        appId: extractKey("appId")
+      };
+
+      return (config.apiKey && config.projectId) ? config : null;
+    }
+
+    async function connectFirestore() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const config = getActiveFirestoreConfig();
+      const badge = document.getElementById("firestoreBadge");
+
+      if (!config) {
+        firestoreDb = null;
+        updateSyncStatus(false, "وضع محلي (أضف إعدادات Firestore من الإعدادات)");
+        if (badge) {
+          badge.textContent = "غير مرتبط";
+          badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        }
+        return false;
+      }
+
+      try {
+        const existingApps = getApps();
+        for (const app of existingApps) {
+          await deleteApp(app);
+        }
+        const app = initializeApp(config);
+        firestoreDb = getFirestore(app);
+
+        if (badge) {
+          badge.textContent = `مرتبط: ${config.projectId}`;
+          badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        }
+
+        startFirestoreListener();
+        return true;
+      } catch (err) {
+        console.error("Firestore init error:", err);
+        firestoreDb = null;
+        updateSyncStatus(false, "خطأ في إعدادات Firestore");
+        return false;
+      }
+    }
+
+    function startFirestoreListener() {
+      if (!firestoreDb) return;
+      const docRef = doc(firestoreDb, FIRESTORE_COLLECTION, roomId);
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const remoteData = docSnap.data();
+            isApplyingRemoteUpdate = true;
+            appState = {
+              ...appState,
+              ...remoteData,
+              days: remoteData.days || appState.days,
+              meals: remoteData.meals || [],
+              shoppingList: remoteData.shoppingList || [],
+              notes: remoteData.notes || []
+            };
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            applyAppLogo();
+            renderAll();
+            isApplyingRemoteUpdate = false;
+            updateSyncStatus(true, "متصل ومزامن لحظياً عبر Firestore");
+          } else {
+            pushStateToFirestore();
+          }
+        },
+        (error) => {
+          console.warn("Firestore snapshot error:", error);
+          updateSyncStatus(false, "تعذر الاتصال بـ Firestore (تحقق من Rules/الإنترنت)");
+        }
+      );
+    }
+
+    async function pushStateToFirestore() {
+      if (!firestoreDb || isApplyingRemoteUpdate) return;
+      try {
+        const docRef = doc(firestoreDb, FIRESTORE_COLLECTION, roomId);
+        await setDoc(docRef, {
+          ...appState,
+          updatedAt: new Date().toISOString()
+        });
+        updateSyncStatus(true, "متصل ومزامن لحظياً عبر Firestore");
+      } catch (err) {
+        console.error("Firestore write error:", err);
+        updateSyncStatus(false, "فشل الحفظ السحابي (تحقق من Rules في Firestore)");
+      }
+    }
+
+    window.saveFirestoreConfigFromUI = async function () {
+      const raw = document.getElementById("firestoreConfigTextarea").value;
+      const parsed = parseFirebaseConfigInput(raw);
+      if (!parsed) {
+        showToast("صيغة إعدادات Firebase غير صحيحة، تأكد من وجود apiKey و projectId");
+        return;
+      }
+      localStorage.setItem(FIRESTORE_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+      const connected = await connectFirestore();
+      if (connected) {
+        showToast("تم ربط التطبيق بقاعدة بيانات Firebase Firestore بنجاح!");
+      }
+    };
+
+    window.clearFirestoreConfig = async function () {
+      localStorage.removeItem(FIRESTORE_CONFIG_STORAGE_KEY);
+      document.getElementById("firestoreConfigTextarea").value = JSON.stringify(DEFAULT_FIRESTORE_CONFIG, null, 2);
+      await connectFirestore();
+      showToast("تمت استعادة إعدادات مشروع ahmed-16421 الافتراضية");
+    };
+
+    // تحديد معرّف الغرفة من الرابط أو إنشاء معرّف موحد للموكب
+    const urlParams = new URLSearchParams(window.location.search);
+    let roomId = urlParams.get("room") || localStorage.getItem("hk_room_id") || "khadam_alharamain_1448";
+    localStorage.setItem("hk_room_id", roomId);
+
+    if (!urlParams.get("room")) {
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.set("room", roomId);
+      window.history.replaceState({}, "", newUrl);
+    }
+
+    // ==================== دالة مساعدة لحساب المبلغ الواصل والمتبقي لكل مادة ====================
+    function getItemPaymentBreakdown(item) {
+      const total = Math.max(0, Number(item.price) || 0);
+      let paidAmt = 0;
+
+      if (typeof item.paidAmount === "number") {
+        paidAmt = Math.min(total, Math.max(0, item.paidAmount));
+      } else {
+        paidAmt = item.paid ? total : 0;
+      }
+
+      const remainingAmt = Math.max(0, total - paidAmt);
+      const isFullPaid = total === 0 ? Boolean(item.paid) : paidAmt >= total;
+      const isPartial = !isFullPaid && paidAmt > 0;
+
+      return { total, paidAmt, remainingAmt, isFullPaid, isPartial };
+    }
+
+    // ==================== حالة التطبيق (State) ====================
+    let appState = {
+      accessCode: "1448",
+      customLogo: "",
+      activeDayId: "day_1",
+      days: {
+        day_1: {
+          id: "day_1",
+          title: "اليوم الأول - افتتاح الموكب",
+          date: new Date().toISOString().split("T")[0],
+          items: [
+            { id: "item_1", name: "لحم غنم عراقي", qty: "15 كيلو", price: 270000, paidAmount: 270000, paid: true },
+            { id: "item_2", name: "تمن عنبر درجة أولى", qty: "1 كيس (30 كغم)", price: 65000, paidAmount: 40000, paid: false },
+            { id: "item_3", name: "زيت طبخ + معجون طماطم", qty: "1 كرتون", price: 35000, paidAmount: 0, paid: false }
+          ]
+        }
+      },
+      meals: [
+        {
+          id: "meal_1",
+          dayLabel: "اليوم الأول",
+          hijriDate: getHijriDateString(new Date()),
+          gregorianDate: formatGregorianDate(new Date()),
+          breakfast: "كاهي وقيمر + شاي مهيل",
+          lunch: "تمن وقيمة حسينية + لبن وتمر",
+          dinner: "كباب مشوي + شوربة عدس"
+        }
+      ],
+      shoppingList: [
+        { id: "shop_1", name: "أقداح شاي سفري", qty: "1000 قدح", done: false },
+        { id: "shop_2", name: "مياه معدنية (كراتين)", qty: "20 كرتون", done: false }
+      ],
+      notes: [
+        {
+          id: "note_1",
+          title: "توصية توزيع البركة",
+          body: "يرجى التأكد من تجهيز وجبات كبار السن والزوار قبل أذان المغرب بنصف ساعة.",
+          createdAt: new Date().toLocaleDateString("ar-IQ")
+        }
+      ]
+    };
+
+    // ==================== دوال التاريخ الهجري والميلادي ====================
+    function getHijriDateString(dateObj) {
+      try {
+        return new Intl.DateTimeFormat('ar-IQ-u-ca-islamic', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(dateObj);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatGregorianDate(dateObj) {
+      try {
+        return new Intl.DateTimeFormat('ar-IQ', {
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric'
+        }).format(dateObj);
+      } catch (e) {
+        return dateObj.toISOString().split("T")[0];
+      }
+    }
+
+    // ==================== تحديث الشعار والأيقونات ====================
+    function applyAppLogo() {
+      const logoSrc = appState.customLogo || DEFAULT_HARAMAIN_LOGO;
+      const ids = ["loginLogoImg", "headerLogoImg", "settingsLogoPreview", "a4LogoImg"];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = logoSrc;
+      });
+      const fav = document.getElementById("appFavicon");
+      const appleIcon = document.getElementById("appleTouchIcon");
+      if (fav) fav.href = logoSrc;
+      if (appleIcon) appleIcon.href = logoSrc;
+    }
+
+    window.handleLogoUpload = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, size, size);
+          const scale = Math.min(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          appState.customLogo = canvas.toDataURL("image/jpeg", 0.85);
+          saveState();
+          applyAppLogo();
+          showToast("تم تحديث شعار التطبيق ومزامنته مع الجميع");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.resetDefaultLogo = function() {
+      appState.customLogo = "";
+      saveState();
+      applyAppLogo();
+      showToast("تمت استعادة مخطوطة الحرمين الأصلية");
+    };
+
+    // ==================== تحميل ومزامنة البيانات ====================
+    const LOCAL_STORAGE_KEY = `hk_data_${roomId}`;
+
+    function loadLocalState() {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          if (!appState.meals) appState.meals = [];
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      applyAppLogo();
+    }
+
+    function saveState() {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+      pushStateToFirestore();
+      renderAll();
+    }
+
+    function updateSyncStatus(isOnline, customMessage) {
+      const dot = document.getElementById("syncIndicatorDot");
+      const text = document.getElementById("syncStatusText");
+      if (isOnline) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 sync-pulse";
+        text.textContent = customMessage || "متصل ومزامن لحظياً عبر Firestore";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = customMessage || "حفظ محلي (تحقق من إعدادات Firestore)";
+      }
+    }
+
+    // ==================== نظام تسجيل الدخول وحفظ الجلسة ====================
+    function checkAuth() {
+      loadLocalState();
+      const isRemembered = localStorage.getItem(`hk_auth_${roomId}`) === "true";
+      const isSessionAuth = sessionStorage.getItem(`hk_auth_${roomId}`) === "true";
+
+      if (isRemembered || isSessionAuth) {
+        showMainApp();
+      } else {
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("mainApp").classList.add("hidden");
+      }
+    }
+
+    function showMainApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      connectFirestore();
+      renderAll();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredCode = document.getElementById("accessCodeInput").value.trim();
+      const remember = document.getElementById("rememberMeCheckbox").checked;
+
+      if (enteredCode === String(appState.accessCode)) {
+        document.getElementById("loginErrorMsg").classList.add("hidden");
+        if (remember) {
+          localStorage.setItem(`hk_auth_${roomId}`, "true");
+        } else {
+          sessionStorage.setItem(`hk_auth_${roomId}`, "true");
+        }
+        showMainApp();
+      } else {
+        document.getElementById("loginErrorMsg").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+      const input = document.getElementById("accessCodeInput");
+      input.type = input.type === "password" ? "text" : "password";
+    });
+
+    window.logout = function () {
+      localStorage.removeItem(`hk_auth_${roomId}`);
+      sessionStorage.removeItem(`hk_auth_${roomId}`);
+      document.getElementById("accessCodeInput").value = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    };
+
+    // ==================== التنقل بين الأقسام ====================
+    window.switchTab = function (tabName) {
+      ["expenses", "meals", "shopping", "notes"].forEach((t) => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          sec.classList.remove("hidden");
+          btn.classList.add("tab-active");
+          btn.classList.remove("text-gray-300");
+        } else {
+          sec.classList.add("hidden");
+          btn.classList.remove("tab-active");
+          btn.classList.add("text-gray-300");
+        }
+      });
+    };
+
+    // ==================== تنسيق الدينار العراقي ====================
+    function formatIQD(num) {
+      const val = Number(num) || 0;
+      return val.toLocaleString("en-US") + " د.ع";
+    }
+
+    // ==================== عرض البيانات وتحديث الواجهة ====================
+    function renderAll() {
+      renderDaysTabs();
+      renderActiveDayExpenses();
+      renderMealsTable();
+      renderShoppingList();
+      renderNotesList();
+      document.getElementById("roomIdDisplay").value = window.location.href;
+      document.getElementById("shareCodePreview").textContent = appState.accessCode;
+    }
+
+    function renderDaysTabs() {
+      const container = document.getElementById("daysTabsContainer");
+      container.innerHTML = "";
+      const dayKeys = Object.keys(appState.days || {});
+
+      if (!dayKeys.includes(appState.activeDayId) && dayKeys.length > 0) {
+        appState.activeDayId = dayKeys[0];
+      }
+
+      dayKeys.forEach((key) => {
+        const day = appState.days[key];
+        const isActive = key === appState.activeDayId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isActive
+          ? "emerald-gradient text-[#f3e5ab] border border-[#d4af37] px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow-sm"
+          : "bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition";
+        btn.textContent = day.title;
+        btn.onclick = () => {
+          appState.activeDayId = key;
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderActiveDayExpenses() {
+      const day = appState.days[appState.activeDayId];
+      const tbody = document.getElementById("expensesTableBody");
+      const emptyState = document.getElementById("emptyExpensesState");
+
+      if (!day) {
+        document.getElementById("currentDayTitle").textContent = "لا توجد صفحات أيام";
+        document.getElementById("currentDayDate").textContent = "أضف يوماً جديداً للبدء";
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("currentDayTitle").textContent = day.title;
+      document.getElementById("currentDayDate").textContent = `التاريخ: ${day.date || "--"}`;
+
+      const items = day.items || [];
+      tbody.innerHTML = "";
+
+      let total = 0;
+      let paid = 0;
+      let unpaid = 0;
+
+      if (items.length === 0) {
+        emptyState.classList.remove("hidden");
+      } else {
+        emptyState.classList.add("hidden");
+        items.forEach((item, index) => {
+          const { total: itemTotal, paidAmt, remainingAmt, isFullPaid, isPartial } = getItemPaymentBreakdown(item);
+          total += itemTotal;
+          paid += paidAmt;
+          unpaid += remainingAmt;
+
+          const tr = document.createElement("tr");
+          tr.className = isFullPaid
+            ? "bg-white hover:bg-gray-50"
+            : isPartial
+            ? "bg-amber-50/40 hover:bg-amber-50/70"
+            : "bg-red-50/40 hover:bg-red-50/70";
+
+          let statusBadgeHtml = "";
+          if (isFullPaid) {
+            statusBadgeHtml = `
+              <button onclick="openPartialPaymentModal('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
+                ✅ مدفوع بالكامل
+              </button>`;
+          } else if (isPartial) {
+            statusBadgeHtml = `
+              <button onclick="openPartialPaymentModal('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
+                🌗 مدفوع جزئياً
+              </button>`;
+          } else {
+            statusBadgeHtml = `
+              <button onclick="openPartialPaymentModal('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300 shadow-2xs">
+                ⏳ غير مدفوع
+              </button>`;
+          }
+
+          const priceDetailsHtml = isPartial
+            ? `<div class="font-extrabold text-[#0d2b22]">${formatIQD(itemTotal)}</div>
+               <div class="text-[11px] text-emerald-700 font-bold">واصل: ${formatIQD(paidAmt)}</div>
+               <div class="text-[11px] text-red-700 font-bold">باقي: ${formatIQD(remainingAmt)}</div>`
+            : `<div class="font-extrabold text-[#0d2b22]">${formatIQD(itemTotal)}</div>`;
+
+          tr.innerHTML = `
+            <td class="py-3 px-2.5 font-bold text-gray-500 text-xs">${index + 1}</td>
+            <td class="py-3 px-2.5 font-bold text-gray-900">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-2.5 text-gray-600 text-xs">${escapeHtml(item.qty)}</td>
+            <td class="py-3 px-2.5">${priceDetailsHtml}</td>
+            <td class="py-3 px-2.5 text-center space-y-1">
+              <div>${statusBadgeHtml}</div>
+              ${
+                !isFullPaid
+                  ? `<button onclick="openPartialPaymentModal('${item.id}')" class="text-[10px] font-bold text-[#0d2b22] underline hover:text-amber-700">
+                      + تسديد دفعة
+                    </button>`
+                  : ""
+              }
+            </td>
+            <td class="py-3 px-2 text-center">
+              <button onclick="deleteExpenseItem('${item.id}')" class="text-red-500 hover:text-red-700 p-1 rounded-lg">
+                ✕
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("totalDayAmount").textContent = formatIQD(total);
+      document.getElementById("paidDayAmount").textContent = formatIQD(paid);
+      document.getElementById("unpaidDayAmount").textContent = formatIQD(unpaid);
+
+      let grandTotal = 0;
+      let grandPaid = 0;
+      let grandUnpaid = 0;
+      Object.values(appState.days).forEach((d) => {
+        (d.items || []).forEach((it) => {
+          const b = getItemPaymentBreakdown(it);
+          grandTotal += b.total;
+          grandPaid += b.paidAmt;
+          grandUnpaid += b.remainingAmt;
+        });
+      });
+      document.getElementById("grandTotalAllDays").textContent = grandTotal.toLocaleString("en-US") + " دينار عراقي";
+      document.getElementById("grandPaidAllDays").textContent = formatIQD(grandPaid);
+      document.getElementById("grandUnpaidAllDays").textContent = formatIQD(grandUnpaid);
+    }
+
+    // ==================== إدارة الأيام والصرفيات والدفع الجزئي ====================
+    window.toggleNewExpensePartialInput = function () {
+      const status = document.getElementById("expItemStatus").value;
+      const wrapper = document.getElementById("newExpensePartialWrapper");
+      if (status === "partial") {
+        wrapper.classList.remove("hidden");
+        document.getElementById("expItemPaidAmount").focus();
+      } else {
+        wrapper.classList.add("hidden");
+      }
+    };
+
+    window.openNewDayModal = function () {
+      document.getElementById("newDayDateInput").value = new Date().toISOString().split("T")[0];
+      document.getElementById("newDayTitleInput").value = "";
+      document.getElementById("newDayModal").classList.remove("hidden");
+    };
+
+    document.getElementById("newDayForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("newDayTitleInput").value.trim();
+      const date = document.getElementById("newDayDateInput").value;
+      const newId = "day_" + Date.now();
+
+      appState.days[newId] = {
+        id: newId,
+        title,
+        date,
+        items: []
+      };
+      appState.activeDayId = newId;
+      saveState();
+      closeModal("newDayModal");
+      showToast("تم فتح صفحة اليوم الجديد بنجاح");
+    });
+
+    window.deleteCurrentDay = function () {
+      const keys = Object.keys(appState.days);
+      if (keys.length <= 1) {
+        showToast("لا يمكن حذف الصفحة الوحيدة المتبقية");
+        return;
+      }
+      if (!confirm("هل أنت متأكد من حذف صفحة هذا اليوم بجميع صرفياتها؟")) return;
+      delete appState.days[appState.activeDayId];
+      appState.activeDayId = Object.keys(appState.days)[0];
+      saveState();
+      showToast("تم حذف صفحة اليوم");
+    };
+
+    document.getElementById("addExpenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const day = appState.days[appState.activeDayId];
+      if (!day) return;
+
+      const name = document.getElementById("expItemName").value.trim();
+      const qty = document.getElementById("expItemQty").value.trim();
+      const price = Math.max(0, Number(document.getElementById("expItemPrice").value) || 0);
+      const status = document.getElementById("expItemStatus").value;
+
+      let paidAmount = 0;
+      if (status === "full") {
+        paidAmount = price;
+      } else if (status === "partial") {
+        const rawPartial = Math.max(0, Number(document.getElementById("expItemPaidAmount").value) || 0);
+        paidAmount = Math.min(price, rawPartial);
+      } else {
+        paidAmount = 0;
+      }
+
+      if (!day.items) day.items = [];
+      day.items.push({
+        id: "item_" + Date.now(),
+        name,
+        qty,
+        price,
+        paidAmount,
+        paid: paidAmount >= price
+      });
+
+      document.getElementById("expItemName").value = "";
+      document.getElementById("expItemQty").value = "";
+      document.getElementById("expItemPrice").value = "";
+      document.getElementById("expItemPaidAmount").value = "";
+      document.getElementById("expItemStatus").value = "full";
+      toggleNewExpensePartialInput();
+
+      saveState();
+      showToast("تمت إضافة المادة وتحديث المجموع تلقائياً");
+    });
+
+    window.openPartialPaymentModal = function (itemId) {
+      const day = appState.days[appState.activeDayId];
+      if (!day || !day.items) return;
+      const item = day.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const { total, paidAmt, remainingAmt } = getItemPaymentBreakdown(item);
+      document.getElementById("payModalItemId").value = itemId;
+      document.getElementById("payModalItemName").textContent = `${item.name} (${item.qty})`;
+      document.getElementById("payModalTotalPrice").textContent = formatIQD(total);
+      document.getElementById("payModalCurrentPaid").textContent = formatIQD(paidAmt);
+      document.getElementById("payModalRemaining").textContent = formatIQD(remainingAmt);
+      document.getElementById("payModalAddAmountInput").value = "";
+      document.getElementById("partialPaymentModal").classList.remove("hidden");
+    };
+
+    document.getElementById("partialPaymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const itemId = document.getElementById("payModalItemId").value;
+      const addAmount = Math.max(0, Number(document.getElementById("payModalAddAmountInput").value) || 0);
+      if (addAmount <= 0) {
+        showToast("يرجى إدخال مبلغ الدفعة أولاً");
+        return;
+      }
+
+      const day = appState.days[appState.activeDayId];
+      const item = (day?.items || []).find((i) => i.id === itemId);
+      if (!item) return;
+
+      const { total, paidAmt } = getItemPaymentBreakdown(item);
+      const newPaid = Math.min(total, paidAmt + addAmount);
+      item.paidAmount = newPaid;
+      item.paid = newPaid >= total;
+
+      saveState();
+      closeModal("partialPaymentModal");
+      showToast(item.paid ? "تم تسديد كامل مبلغ المادة" : "تم تسجيل الدفعة وتحديث المتبقي");
+    });
+
+    window.markItemFullPaid = function () {
+      const itemId = document.getElementById("payModalItemId").value;
+      const day = appState.days[appState.activeDayId];
+      const item = (day?.items || []).find((i) => i.id === itemId);
+      if (!item) return;
+
+      const total = Math.max(0, Number(item.price) || 0);
+      item.paidAmount = total;
+      item.paid = true;
+      saveState();
+      closeModal("partialPaymentModal");
+      showToast("تم تسديد كامل المبلغ بنجاح");
+    };
+
+    window.markItemZeroPaid = function () {
+      const itemId = document.getElementById("payModalItemId").value;
+      const day = appState.days[appState.activeDayId];
+      const item = (day?.items || []).find((i) => i.id === itemId);
+      if (!item) return;
+
+      item.paidAmount = 0;
+      item.paid = false;
+      saveState();
+      closeModal("partialPaymentModal");
+      showToast("تم إرجاع المادة إلى غير مدفوع");
+    };
+
+    window.deleteExpenseItem = function (itemId) {
+      const day = appState.days[appState.activeDayId];
+      if (!day || !day.items) return;
+      day.items = day.items.filter((i) => i.id !== itemId);
+      saveState();
+      showToast("تم حذف المادة");
+    };
+
+    // ==================== إدارة جدول وجبات الطعام ====================
+    function renderMealsTable() {
+      const tbody = document.getElementById("mealsTableBody");
+      const emptyState = document.getElementById("emptyMealsState");
+      const meals = appState.meals || [];
+
+      tbody.innerHTML = "";
+      if (meals.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      meals.forEach((meal, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = idx % 2 === 0 ? "bg-white" : "bg-gray-50/70";
+        tr.innerHTML = `
+          <td class="p-2 align-top">
+            <input type="text" value="${escapeHtml(meal.dayLabel)}" onchange="updateMealField('${meal.id}', 'dayLabel', this.value)" class="w-full font-bold text-[#0d2b22] bg-transparent border-b border-transparent focus:border-[#0d2b22] outline-none py-1" />
+          </td>
+          <td class="p-2 align-top space-y-1">
+            <input type="text" value="${escapeHtml(meal.hijriDate)}" placeholder="التاريخ الهجري" onchange="updateMealField('${meal.id}', 'hijriDate', this.value)" class="w-full text-xs font-bold text-amber-800 bg-amber-50/60 px-1.5 py-0.5 rounded border border-amber-200/60 outline-none" />
+            <input type="text" value="${escapeHtml(meal.gregorianDate)}" placeholder="التاريخ الميلادي" onchange="updateMealField('${meal.id}', 'gregorianDate', this.value)" class="w-full text-[11px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded outline-none" />
+          </td>
+          <td class="p-2 align-top">
+            <textarea rows="2" placeholder="وجبة الإفطار..." onchange="updateMealField('${meal.id}', 'breakfast', this.value)" class="w-full text-xs bg-white border border-gray-200 focus:border-[#0d2b22] rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.breakfast || '')}</textarea>
+          </td>
+          <td class="p-2 align-top">
+            <textarea rows="2" placeholder="وجبة الغداء..." onchange="updateMealField('${meal.id}', 'lunch', this.value)" class="w-full text-xs bg-white border border-gray-200 focus:border-[#0d2b22] rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.lunch || '')}</textarea>
+          </td>
+          <td class="p-2 align-top">
+            <textarea rows="2" placeholder="وجبة العشاء..." onchange="updateMealField('${meal.id}', 'dinner', this.value)" class="w-full text-xs bg-white border border-gray-200 focus:border-[#0d2b22] rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.dinner || '')}</textarea>
+          </td>
+          <td class="p-2 text-center align-middle">
+            <button onclick="deleteMealRow('${meal.id}')" title="حذف اليوم" class="text-red-500 hover:text-red-700 p-1">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.updateMealField = function (mealId, field, value) {
+      const meal = (appState.meals || []).find(m => m.id === mealId);
+      if (meal) {
+        meal[field] = value;
+        saveState();
+      }
+    };
+
+    window.addSingleMealDay = function () {
+      if (!appState.meals) appState.meals = [];
+      const nextNum = appState.meals.length + 1;
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + appState.meals.length);
+
+      appState.meals.push({
+        id: "meal_" + Date.now(),
+        dayLabel: `اليوم ${nextNum}`,
+        hijriDate: getHijriDateString(targetDate),
+        gregorianDate: formatGregorianDate(targetDate),
+        breakfast: "",
+        lunch: "",
+        dinner: ""
+      });
+      saveState();
+      showToast("تمت إضافة يوم جديد لجدول الوجبات");
+    };
+
+    window.deleteMealRow = function (mealId) {
+      appState.meals = (appState.meals || []).filter(m => m.id !== mealId);
+      saveState();
+      showToast("تم حذف الصف من الجدول");
+    };
+
+    window.openGenerateMealsModal = function () {
+      document.getElementById("mealStartDateInput").value = new Date().toISOString().split("T")[0];
+      document.getElementById("generateMealsModal").classList.remove("hidden");
+    };
+
+    document.getElementById("generateMealsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const count = parseInt(document.getElementById("mealDaysCountInput").value, 10) || 10;
+      const startDateStr = document.getElementById("mealStartDateInput").value;
+      const baseDate = startDateStr ? new Date(startDateStr) : new Date();
+
+      const arabicOrdinals = [
+        "اليوم الأول", "اليوم الثاني", "اليوم الثالث", "اليوم الرابع", "اليوم الخامس",
+        "اليوم السادس", "اليوم السابع", "اليوم الثامن", "اليوم التاسع", "اليوم العاشر",
+        "اليوم الحادي عشر", "اليوم الثاني عشر", "اليوم الثالث عشر"
+      ];
+
+      const generated = [];
+      for (let i = 0; i < count; i++) {
+        const currentDate = new Date(baseDate);
+        currentDate.setDate(baseDate.getDate() + i);
+        generated.push({
+          id: "meal_" + Date.now() + "_" + i,
+          dayLabel: arabicOrdinals[i] || `اليوم ${i + 1}`,
+          hijriDate: getHijriDateString(currentDate),
+          gregorianDate: formatGregorianDate(currentDate),
+          breakfast: "",
+          lunch: "",
+          dinner: ""
+        });
+      }
+
+      appState.meals = generated;
+      saveState();
+      closeModal("generateMealsModal");
+      showToast(`تم توليد جدول الوجبات لـ ${count} أيام بنجاح`);
+    });
+
+    // ==================== قائمة المواد المطلوب توفيرها (النواقص) ====================
+    function renderShoppingList() {
+      const container = document.getElementById("shoppingListContainer");
+      const emptyState = document.getElementById("emptyShoppingState");
+      const list = appState.shoppingList || [];
+
+      container.innerHTML = "";
+      if (list.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      list.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = `bg-white rounded-xl p-3.5 shadow-2xs border flex items-center justify-between gap-2 transition ${
+          item.done ? "border-emerald-200 bg-emerald-50/40" : "border-gray-200"
+        }`;
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleShoppingItem('${item.id}')" class="w-5 h-5 accent-[#0d2b22] rounded cursor-pointer" />
+            <div>
+              <div class="font-bold text-sm ${item.done ? "line-through text-gray-400" : "text-gray-900"}">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-gray-500">الكمية المطلوبة: <span class="font-semibold text-[#0d2b22]">${escapeHtml(item.qty)}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openMoveToExpense('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
+              شراء وترحيل للصرفيات
+            </button>
+            <button onclick="deleteShoppingItem('${item.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg text-xs">✕</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById("addShoppingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("shopItemName").value.trim();
+      const qty = document.getElementById("shopItemQty").value.trim();
+
+      if (!appState.shoppingList) appState.shoppingList = [];
+      appState.shoppingList.unshift({
+        id: "shop_" + Date.now(),
+        name,
+        qty,
+        done: false
+      });
+
+      document.getElementById("shopItemName").value = "";
+      document.getElementById("shopItemQty").value = "";
+      saveState();
+      showToast("تمت إضافة المادة إلى قائمة النواقص");
+    });
+
+    window.toggleShoppingItem = function (id) {
+      const item = (appState.shoppingList || []).find((i) => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+      }
+    };
+
+    window.deleteShoppingItem = function (id) {
+      appState.shoppingList = (appState.shoppingList || []).filter((i) => i.id !== id);
+      saveState();
+    };
+
+    window.toggleMovePartialInput = function () {
+      const val = document.getElementById("moveItemPaidSelect").value;
+      const wrapper = document.getElementById("movePartialWrapper");
+      if (val === "partial") wrapper.classList.remove("hidden");
+      else wrapper.classList.add("hidden");
+    };
+
+    window.openMoveToExpense = function (id) {
+      const item = (appState.shoppingList || []).find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById("moveShopItemId").value = id;
+      document.getElementById("moveItemLabel").textContent = `المادة: ${item.name} (${item.qty})`;
+      document.getElementById("moveItemPriceInput").value = "";
+      document.getElementById("moveItemPartialAmount").value = "";
+      document.getElementById("moveItemPaidSelect").value = "full";
+      toggleMovePartialInput();
+      document.getElementById("moveToExpenseModal").classList.remove("hidden");
+    };
+
+    document.getElementById("moveToExpenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const shopId = document.getElementById("moveShopItemId").value;
+      const price = Math.max(0, Number(document.getElementById("moveItemPriceInput").value) || 0);
+      const status = document.getElementById("moveItemPaidSelect").value;
+
+      let paidAmount = 0;
+      if (status === "full") paidAmount = price;
+      else if (status === "partial") {
+        paidAmount = Math.min(price, Math.max(0, Number(document.getElementById("moveItemPartialAmount").value) || 0));
+      }
+
+      const shopItem = (appState.shoppingList || []).find((i) => i.id === shopId);
+      const day = appState.days[appState.activeDayId];
+
+      if (shopItem && day) {
+        if (!day.items) day.items = [];
+        day.items.push({
+          id: "item_" + Date.now(),
+          name: shopItem.name,
+          qty: shopItem.qty,
+          price,
+          paidAmount,
+          paid: paidAmount >= price
+        });
+        appState.shoppingList = appState.shoppingList.filter((i) => i.id !== shopId);
+        saveState();
+        closeModal("moveToExpenseModal");
+        showToast("تم ترحيل المادة إلى صرفيات اليوم بنجاح");
+      }
+    });
+
+    // ==================== دفتر الملاحظات ====================
+    function renderNotesList() {
+      const container = document.getElementById("notesGridContainer");
+      const emptyState = document.getElementById("emptyNotesState");
+      const notes = appState.notes || [];
+
+      container.innerHTML = "";
+      if (notes.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      notes.forEach((note) => {
+        const card = document.createElement("div");
+        card.className = "bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shadow-2xs flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h4 class="font-extrabold text-sm text-[#0d2b22]">${escapeHtml(note.title || "ملاحظة عامة")}</h4>
+              <button onclick="deleteNote('${note.id}')" class="text-red-500 hover:text-red-700 text-xs font-bold">✕</button>
+            </div>
+            <p class="text-xs text-gray-800 whitespace-pre-line leading-relaxed">${escapeHtml(note.body)}</p>
+          </div>
+          <div class="text-[10px] text-gray-500 mt-3 pt-2 border-t border-amber-200/60">
+            تاريخ التدوين: ${escapeHtml(note.createdAt || "")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("addNoteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("noteTitleInput").value.trim();
+      const body = document.getElementById("noteBodyInput").value.trim();
+
+      if (!appState.notes) appState.notes = [];
+      appState.notes.unshift({
+        id: "note_" + Date.now(),
+        title: title || "ملاحظة للخدام",
+        body,
+        createdAt: new Date().toLocaleString("ar-IQ")
+      });
+
+      document.getElementById("noteTitleInput").value = "";
+      document.getElementById("noteBodyInput").value = "";
+      saveState();
+      showToast("تم حفظ الملاحظة");
+    });
+
+    window.deleteNote = function (id) {
+      appState.notes = (appState.notes || []).filter((n) => n.id !== id);
+      saveState();
+    };
+
+    // ==================== تصدير القوائم كصور بقياس A4 ====================
+    window.exportExpensesA4 = async function () {
+      const day = appState.days[appState.activeDayId];
+      if (!day) return;
+
+      document.getElementById("a4ReportSubtitle").textContent = `كشف الصرفيات والمشتريات - ${day.title}`;
+      document.getElementById("a4DateLabel").textContent = `التاريخ: ${day.date}`;
+      document.getElementById("a4PrintTimestamp").textContent = `تاريخ الاستخراج: ${new Date().toLocaleString("ar-IQ")}`;
+
+      let total = 0, paid = 0, unpaid = 0;
+      const rowsHtml = (day.items || []).map((item, idx) => {
+        const b = getItemPaymentBreakdown(item);
+        total += b.total;
+        paid += b.paidAmt;
+        unpaid += b.remainingAmt;
+
+        const statusLabel = b.isFullPaid
+          ? '<span style="color:#065f46;">مدفوع بالكامل</span>'
+          : b.isPartial
+          ? `<span style="color:#92400e;">واصل: ${formatIQD(b.paidAmt)}<br/>باقي: ${formatIQD(b.remainingAmt)}</span>`
+          : '<span style="color:#991b1b;">غير مدفوع</span>';
+
+        return `
+          <tr style="border-bottom: 1px solid #d1d5db; background: ${idx % 2 === 0 ? '#ffffff' : '#f9fafb'};">
+            <td style="padding: 10px; text-align: center; font-weight: bold;">${idx + 1}</td>
+            <td style="padding: 10px; font-weight: bold;">${escapeHtml(item.name)}</td>
+            <td style="padding: 10px;">${escapeHtml(item.qty)}</td>
+            <td style="padding: 10px; font-weight: bold;">${formatIQD(b.total)}</td>
+            <td style="padding: 10px; text-align: center; font-weight: bold; font-size: 12px;">
+              ${statusLabel}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("a4TableContainer").innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 24px;">
+          <thead>
+            <tr style="background: #0d2b22; color: #f3e5ab;">
+              <th style="padding: 11px; width: 45px;">#</th>
+              <th style="padding: 11px; text-align: right;">المادة</th>
+              <th style="padding: 11px; text-align: right;">الكمية</th>
+              <th style="padding: 11px; text-align: right;">المبلغ الكلي (د.ع)</th>
+              <th style="padding: 11px; text-align: center;">تفاصيل الدفع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="5" style="padding: 20px; text-align: center;">لا توجد بيانات</td></tr>'}
+          </tbody>
+        </table>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #f3f5f4; padding: 16px; border-radius: 12px; border: 2px solid #0d2b22;">
+          <div style="text-align: center;">
+            <div style="font-size: 12px; color: #4b5563; font-weight: bold;">المجموع الكلي</div>
+            <div style="font-size: 18px; font-weight: 800; color: #111827; margin-top: 4px;">${formatIQD(total)}</div>
+          </div>
+          <div style="text-align: center; border-right: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1;">
+            <div style="font-size: 12px; color: #065f46; font-weight: bold;">الواصل (تم دفعه)</div>
+            <div style="font-size: 18px; font-weight: 800; color: #065f46; margin-top: 4px;">${formatIQD(paid)}</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 12px; color: #991b1b; font-weight: bold;">المتبقي (غير مدفوع)</div>
+            <div style="font-size: 18px; font-weight: 800; color: #991b1b; margin-top: 4px;">${formatIQD(unpaid)}</div>
+          </div>
+        </div>
+      `;
+
+      await captureAndDownloadA4(`صرفيات_${day.title}.png`);
+    };
+
+    window.exportAllDaysSummaryA4 = async function () {
+      const daysArray = Object.values(appState.days || {});
+      document.getElementById("a4ReportSubtitle").textContent = "التقرير المالي الشامل لصرفيات الموكب (جميع الأيام)";
+      document.getElementById("a4DateLabel").textContent = `عدد الأيام المسجلة: ${daysArray.length} يوم`;
+      document.getElementById("a4PrintTimestamp").textContent = `تاريخ الاستخراج: ${new Date().toLocaleString("ar-IQ")}`;
+
+      let grandTotal = 0;
+      let grandPaid = 0;
+      let grandUnpaid = 0;
+
+      const rowsHtml = daysArray.map((day, idx) => {
+        let dayTotal = 0, dayPaid = 0, dayUnpaid = 0;
+        const items = day.items || [];
+        items.forEach((it) => {
+          const b = getItemPaymentBreakdown(it);
+          dayTotal += b.total;
+          dayPaid += b.paidAmt;
+          dayUnpaid += b.remainingAmt;
+        });
+
+        grandTotal += dayTotal;
+        grandPaid += dayPaid;
+        grandUnpaid += dayUnpaid;
+
+        return `
+          <tr style="border-bottom: 1px solid #d1d5db; background: ${idx % 2 === 0 ? '#ffffff' : '#f9fafb'};">
+            <td style="padding: 10px; text-align: center; font-weight: bold;">${idx + 1}</td>
+            <td style="padding: 10px; font-weight: bold; color: #0d2b22;">${escapeHtml(day.title)}</td>
+            <td style="padding: 10px; font-size: 12px; color: #4b5563;">${escapeHtml(day.date || '--')}</td>
+            <td style="padding: 10px; text-align: center;">${items.length}</td>
+            <td style="padding: 10px; font-weight: bold;">${formatIQD(dayTotal)}</td>
+            <td style="padding: 10px; font-weight: bold; color: #065f46;">${formatIQD(dayPaid)}</td>
+            <td style="padding: 10px; font-weight: bold; color: #991b1b;">${formatIQD(dayUnpaid)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("a4TableContainer").innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 24px;">
+          <thead>
+            <tr style="background: #0d2b22; color: #f3e5ab;">
+              <th style="padding: 11px; width: 35px;">#</th>
+              <th style="padding: 11px; text-align: right;">اليوم / المناسبة</th>
+              <th style="padding: 11px; text-align: right;">التاريخ</th>
+              <th style="padding: 11px; text-align: center;">المواد</th>
+              <th style="padding: 11px; text-align: right;">المجموع</th>
+              <th style="padding: 11px; text-align: right;">الواصل</th>
+              <th style="padding: 11px; text-align: right;">المتبقي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="7" style="padding: 20px; text-align: center;">لا توجد أيام مسجلة</td></tr>'}
+          </tbody>
+        </table>
+
+        <div style="background: #07130f; color: #ffffff; padding: 18px; border-radius: 14px; border: 2px solid #d4af37;">
+          <div style="text-align: center; font-size: 14px; font-weight: bold; color: #f3e5ab; margin-bottom: 12px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 8px;">
+            الخلاصة المالية الإجمالية لجميع أيام الموكب
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: center;">
+            <div>
+              <div style="font-size: 12px; color: #d1d5db;">المجموع العام الكلي</div>
+              <div style="font-size: 19px; font-weight: 800; color: #f3e5ab; margin-top: 4px;">${formatIQD(grandTotal)}</div>
+            </div>
+            <div style="border-right: 1px solid rgba(255,255,255,0.2); border-left: 1px solid rgba(255,255,255,0.2);">
+              <div style="font-size: 12px; color: #6ee7b7;">إجمالي الواصل المسدد</div>
+              <div style="font-size: 19px; font-weight: 800; color: #34d399; margin-top: 4px;">${formatIQD(grandPaid)}</div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #fca5a5;">إجمالي المتبقي بذمة الموكب</div>
+              <div style="font-size: 19px; font-weight: 800; color: #f87171; margin-top: 4px;">${formatIQD(grandUnpaid)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      await captureAndDownloadA4(`مجموع_صرفيات_حسينية_خدام_الحرمين.png`);
+    };
+
+    window.exportMealsA4 = async function () {
+      document.getElementById("a4ReportSubtitle").textContent = "جدول وجبات الطعام اليومية للموكب الحسيني";
+      document.getElementById("a4DateLabel").textContent = `عدد الأيام: ${(appState.meals || []).length} يوم`;
+      document.getElementById("a4PrintTimestamp").textContent = `تاريخ الاستخراج: ${new Date().toLocaleString("ar-IQ")}`;
+
+      const rowsHtml = (appState.meals || []).map((m, idx) => `
+        <tr style="border-bottom: 1px solid #d1d5db; background: ${idx % 2 === 0 ? '#ffffff' : '#f9fafb'};">
+          <td style="padding: 10px; font-weight: bold; color: #0d2b22;">${escapeHtml(m.dayLabel)}</td>
+          <td style="padding: 10px; font-size: 12px;">
+            <div style="font-weight: bold; color: #92400e;">${escapeHtml(m.hijriDate)}</div>
+            <div style="color: #4b5563; margin-top: 2px;">${escapeHtml(m.gregorianDate)}</div>
+          </td>
+          <td style="padding: 10px;">${escapeHtml(m.breakfast || '---')}</td>
+          <td style="padding: 10px;">${escapeHtml(m.lunch || '---')}</td>
+          <td style="padding: 10px;">${escapeHtml(m.dinner || '---')}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("a4TableContainer").innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead>
+            <tr style="background: #0d2b22; color: #f3e5ab;">
+              <th style="padding: 11px; text-align: right; width: 100px;">اليوم</th>
+              <th style="padding: 11px; text-align: right; width: 165px;">التاريخ الهجري والميلادي</th>
+              <th style="padding: 11px; text-align: right;">الإفطار</th>
+              <th style="padding: 11px; text-align: right;">الغداء</th>
+              <th style="padding: 11px; text-align: right;">العشاء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="5" style="padding: 20px; text-align: center;">لا يوجد جدول وجبات</td></tr>'}
+          </tbody>
+        </table>
+      `;
+
+      await captureAndDownloadA4(`جدول_وجبات_حسينية_خدام_الحرمين.png`);
+    };
+
+    window.exportShoppingA4 = async function () {
+      document.getElementById("a4ReportSubtitle").textContent = "قائمة المواد المطلوب توفيرها للموكب (النواقص)";
+      document.getElementById("a4DateLabel").textContent = `التاريخ: ${new Date().toLocaleDateString("ar-IQ")}`;
+      document.getElementById("a4PrintTimestamp").textContent = `تاريخ الاستخراج: ${new Date().toLocaleString("ar-IQ")}`;
+
+      const rowsHtml = (appState.shoppingList || []).map((item, idx) => `
+        <tr style="border-bottom: 1px solid #d1d5db; background: ${idx % 2 === 0 ? '#ffffff' : '#f9fafb'};">
+          <td style="padding: 11px; text-align: center; font-weight: bold;">${idx + 1}</td>
+          <td style="padding: 11px; font-weight: bold;">${escapeHtml(item.name)}</td>
+          <td style="padding: 11px;">${escapeHtml(item.qty)}</td>
+          <td style="padding: 11px; text-align: center;">${item.done ? '✅ تم التوفير' : '⬜ مطلوب'}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("a4TableContainer").innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <thead>
+            <tr style="background: #0d2b22; color: #f3e5ab;">
+              <th style="padding: 12px; width: 50px;">#</th>
+              <th style="padding: 12px; text-align: right;">المادة المطلوبة</th>
+              <th style="padding: 12px; text-align: right;">الكمية</th>
+              <th style="padding: 12px; text-align: center;">الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="4" style="padding: 20px; text-align: center;">القائمة فارغة</td></tr>'}
+          </tbody>
+        </table>
+      `;
+
+      await captureAndDownloadA4(`نواقص_حسينية_خدام_الحرمين.png`);
+    };
+
+    async function captureAndDownloadA4(filename) {
+      showToast("جاري تجهيز الصورة بقياس A4...");
+      const wrapper = document.getElementById("a4-export-wrapper");
+      try {
+        const canvas = await html2canvas(wrapper, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff"
+        });
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("تم حفظ الصورة بنجاح في الجهاز");
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء تصدير الصورة");
+      }
+    }
+
+    // ==================== المشاركة والإعدادات ====================
+    window.openShareModal = function () {
+      document.getElementById("roomIdDisplay").value = window.location.href;
+      document.getElementById("shareCodePreview").textContent = appState.accessCode;
+      document.getElementById("shareModal").classList.remove("hidden");
+    };
+
+    window.copyShareLink = function () {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast("تم نسخ رابط الموكب لمشاركته مع الهواتف الأخرى");
+      });
+    };
+
+    window.shareViaWhatsApp = function () {
+      const url = window.location.href;
+      const msg = `السلام عليكم، هذا رابط سجل موكب *حسينية خدام الحرمين* (المزامن تلقائياً عبر Firestore):
+${url}
+
+كود تسجيل الدخول: *${appState.accessCode}*`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.openSettingsModal = function () {
+      document.getElementById("newAccessCodeInput").value = appState.accessCode;
+      const activeConfig = getActiveFirestoreConfig() || DEFAULT_FIRESTORE_CONFIG;
+      document.getElementById("firestoreConfigTextarea").value = JSON.stringify(activeConfig, null, 2);
+      applyAppLogo();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    };
+
+    document.getElementById("changeCodeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newCode = document.getElementById("newAccessCodeInput").value.trim();
+      if (newCode.length < 3) {
+        showToast("يرجى إدخال كود لا يقل عن 3 رموز");
+        return;
+      }
+      appState.accessCode = newCode;
+      saveState();
+      closeModal("settingsModal");
+      showToast("تم تحديث كود الدخول وحفظه سحابياً");
+    });
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById("toastNotification");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // بدء التشغيل
+    checkAuth();
+  </script>
+</body>
+</html>
